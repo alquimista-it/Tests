@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Политология</title>
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--tx:#1d1d1b;--mut:#6f6f6a;--bd:#deded9;--ac:#1d1d1b;--acx:#fff;--ok:#1b7f3b;--okb:#e1f4e6;--bad:#c62828;--badb:#fbe4e4}
+@media(prefers-color-scheme:dark){:root{--bg:#151514;--card:#1e1e1c;--tx:#f2f2ef;--mut:#9a9a94;--bd:#33332f;--ac:#f2f2ef;--acx:#151514;--ok:#58c27a;--okb:#16301f;--bad:#ef6a6a;--badb:#3a1c1c}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:680px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:26px;margin:20px 0 6px}
+.mut{color:var(--mut)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{padding:9px 16px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px}
+.chip.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+#n,#minutes{width:110px;padding:9px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit}
+#mixMode{max-width:100%;padding:9px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit}
+.timer-setup{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0}
+.timer-setup label{display:flex;align-items:center;gap:8px}
+.timer-setup input[type=checkbox]{width:18px;height:18px;accent-color:var(--ac)}
+#clock{font-variant-numeric:tabular-nums;white-space:nowrap}
+#clock.urgent{color:var(--bad)}
+#timeout{font-weight:700;color:var(--bad);margin:8px 0}
+.btn{padding:13px 22px;border:0;border-radius:8px;background:var(--ac);color:var(--acx);font-weight:600}
+.btn.alt{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+#bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--bd);padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600;font-size:15px}
+.bt{display:flex;gap:6px}
+#bar{flex-wrap:wrap}
+.bt2{display:flex;gap:6px;flex-basis:100%}
+.bt2 .sm{flex:1}
+.sm{padding:7px 11px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;font:inherit;font-size:14px;font-weight:500}
+.lang-select{min-width:62px;cursor:pointer}.setup-top{display:flex;justify-content:flex-end;margin-bottom:8px}
+.setup-head{margin-bottom:16px}.setup-head h1{margin-top:0}
+.guide{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--ac)}
+.guide h2,.setup-card h2{font-size:18px;margin:0 0 5px}
+.guide ol{margin:8px 0 0;padding-left:22px}.guide li{margin:5px 0}
+.setup-card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px;margin:14px 0}
+.step-title{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.step-title p{margin:2px 0 0;font-size:14px}
+.step-num{display:flex;align-items:center;justify-content:center;flex:0 0 30px;height:30px;border-radius:50%;background:var(--ac);color:var(--acx);font-weight:700}
+#chips{margin:8px 0}.custom-count{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px}
+.mode-option{display:flex;gap:12px;align-items:flex-start;padding:13px;border:1px solid var(--bd);border-radius:10px;margin:9px 0;cursor:pointer}
+.mode-option:has(input:checked){border:2px solid var(--ac);padding:12px;background:var(--bg)}
+.mode-option input{margin-top:4px;accent-color:var(--ac);width:18px;height:18px}
+.mode-option span{display:flex;flex-direction:column;gap:3px}.mode-option small{color:var(--mut);font-size:14px;line-height:1.4}
+.mode-note{padding:11px 12px;border-radius:8px;background:var(--bg);font-size:14px;margin-top:12px}
+.advanced{margin-top:14px;border-top:1px solid var(--bd);padding-top:12px}
+.advanced summary{cursor:pointer;font-weight:600}.advanced .tg{padding:5px 0}
+.advanced .mut{font-size:13px;margin:5px 0 0}
+.timer-setup{margin:8px 0 0;gap:14px}
+.variant-picks{display:flex;gap:10px;margin:0 0 14px 30px}
+.variant-option{display:flex;align-items:center;gap:8px;border:1px solid var(--bd);border-radius:9px;padding:10px 14px;cursor:pointer;background:var(--bg)}
+.variant-option:has(input:checked){border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.variant-option input{accent-color:var(--ac)}
+#advancedSettings{border-top:1px solid var(--bd);padding-top:10px;margin-top:2px}
+.timer-setup .no-timer-label{display:flex;align-items:center;gap:8px;font-weight:600}
+.timer-field{display:flex;align-items:center;gap:9px;border:1px solid var(--bd);border-radius:10px;padding:8px 10px;background:var(--bg)}
+.timer-field input{width:90px;padding:7px 9px;border:1px solid var(--bd);border-radius:7px;background:var(--card);color:var(--tx);font:inherit}
+.timer-field.is-disabled{opacity:.48}
+.timer-field.is-disabled input{text-decoration:line-through;cursor:not-allowed}
+.timer-field:not(.is-disabled){border-color:var(--ac);box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 12%,transparent)}
+.start-btn{width:100%;margin-top:8px;font-size:18px;padding:16px}
+.start-hint{text-align:center;font-size:13px;margin:8px 4px 0}
+#bar .bt2{display:none!important}
+@media(max-width:480px){main{padding:18px 12px 50px}.setup-card{padding:14px}.guide{padding:14px}#bar{font-size:13px}#stat{order:5;flex-basis:100%}}
+.po{display:none}
+.tgs{margin:18px 0 6px}
+.tg{display:flex;gap:10px;align-items:center;padding:6px 0;cursor:pointer}
+.tg input{width:18px;height:18px;accent-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px;margin:16px 0}
+.num{color:var(--mut);font-size:14px;margin-bottom:4px}
+.q{font-size:18px;font-weight:600;margin:0 0 12px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border:1px solid var(--bd);border-radius:8px;margin-top:8px;cursor:pointer}
+.opt input{margin-top:5px;accent-color:var(--ac)}
+.opt.lock{cursor:default}
+.opt.ok{background:var(--okb);border-color:var(--ok)}
+.opt.bad{background:var(--badb);border-color:var(--bad)}
+.exp{margin:12px 0 0;color:var(--mut);font-size:15px}
+#res{text-align:center;padding:26px 18px}
+#score{font-size:26px;font-weight:700;margin:6px 0 16px}
+#timeout{font-weight:700;color:var(--bad);margin:8px 0}
+#res .btn{margin:4px}
+@media print{
+:root{--bg:#fff;--card:#fff;--tx:#000;--mut:#555;--bd:#bbb;--ok:#1b7f3b;--okb:#e1f4e6;--bad:#c62828;--badb:#fbe4e4}
+#bar,#res .btn{display:none!important}
+body{background:#fff;font-size:14px}
+main{padding:0}
+.po{display:block;font-weight:700;font-size:18px;margin-bottom:8px}
+.card{break-inside:avoid;margin:10px 0;padding:12px}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div id="bar" hidden><button class="sm" id="menu" data-i18n="menu">← Меню</button><span id="stat"></span><span id="clock"></span><span class="bt"><select class="sm lang-select" id="langBar" aria-label="Language"><option value="ru">RU</option><option value="kz">KZ</option></select><button class="sm" id="reset" data-i18n="reset">Сбросить</button><button class="sm" id="pdf">PDF</button></span></div>
+<main>
+<section id="setup">
+<div class="setup-head">
+  <div class="setup-top"><select class="sm lang-select" id="langSetup" aria-label="Language"><option value="ru">RU</option><option value="kz">KZ</option></select></div>
+  <h1>Политология</h1>
+  <p class="mut" data-i18n="welcome">Настройте тест и нажмите «Начать тест».</p>
+</div>
+
+<div class="guide card">
+  <h2 data-i18n="guideTitle">Как пройти тест</h2>
+  <ol>
+    <li data-i18n="guide1">Выберите, сколько вопросов хотите пройти.</li>
+    <li data-i18n="guide2">Выберите способ перемешивания.</li>
+    <li data-i18n="guide3">При желании настройте таймер.</li>
+    <li data-i18n="guide4">Нажмите «Начать тест» и выбирайте по одному ответу в каждом вопросе.</li>
+  </ol>
+</div>
+
+<div class="setup-card">
+  <div class="step-title"><span class="step-num">1</span><div><h2 data-i18n="countTitle">Количество вопросов</h2><p class="mut" id="countHelp"><span data-i18n="databaseCount">Вопросов в базе:</span> <strong id="total"></strong></p></div></div>
+  <div class="row" id="chips"></div>
+  <div class="custom-count"><label for="n" data-i18n="customCount">Или укажите количество:</label><input type="number" id="n" min="1" inputmode="numeric" aria-label="Количество вопросов"></div>
+</div>
+
+<div class="setup-card">
+  <div class="step-title"><span class="step-num">2</span><div><h2 data-i18n="modeTitle">Режим прохождения</h2><p class="mut" data-i18n="modeSubtitle">Выберите простой режим или Advanced.</p></div></div>
+  <label class="mode-option">
+    <input type="radio" name="testMode" value="simple" checked>
+    <span><strong data-i18n="simpleMode">Простой режим</strong><small data-i18n="simpleModeDesc">Выберите один из двух готовых вариантов. Порядок одинаковый у всех пользователей.</small></span>
+  </label>
+  <div class="variant-picks" id="variantPicks">
+    <label class="variant-option"><input type="radio" name="simpleVariant" value="1" checked><span data-i18n="fixed1Title">Вариант 1</span></label>
+    <label class="variant-option"><input type="radio" name="simpleVariant" value="2"><span data-i18n="fixed2Title">Вариант 2</span></label>
+  </div>
+  <label class="mode-option">
+    <input type="radio" name="testMode" value="advanced">
+    <span><strong data-i18n="advancedMode">Advanced-режим</strong><small data-i18n="advancedModeDesc">Настройте перемешивание вопросов и вариантов ответов.</small></span>
+  </label>
+  <div class="advanced" id="advancedSettings" hidden>
+    <label class="tg"><input type="checkbox" id="mq" checked><span data-i18n="mixQuestions">Перемешивать вопросы</span></label>
+    <label class="tg"><input type="checkbox" id="mo" checked><span data-i18n="mixAnswers">Перемешивать варианты ответов</span></label>
+    <p class="mut" data-i18n="advancedHelp">Можно включать и отключать перемешивание отдельно.</p>
+  </div>
+  <div class="mode-note" id="modeNote" data-i18n="simpleNote">Простой режим: выберите вариант 1 или 2.</div>
+</div>
+
+<div class="setup-card">
+  <div class="step-title"><span class="step-num">3</span><div><h2 data-i18n="timerTitle">Ограничение времени</h2><p class="mut" data-i18n="timerSubtitle">Можно проходить тест без ограничения по времени.</p></div></div>
+  <div class="timer-setup">
+    <label class="no-timer-label"><input type="checkbox" id="noTimer" checked><span data-i18n="noTimer">Без таймера</span></label>
+    <label class="timer-field is-disabled" id="timerField" for="minutes"><span data-i18n="timeMinutes">Время, минут:</span>
+      <input type="number" id="minutes" min="1" step="1" value="15" inputmode="numeric" aria-label="Время в минутах" disabled>
+    </label>
+  </div>
+</div>
+
+<button class="btn start-btn" id="go" data-i18n="startTest">Начать тест</button>
+<p class="mut start-hint" data-i18n="startHint">После начала вы сразу увидите первый вопрос. Ответ на каждый вопрос проверяется автоматически.</p>
+</section>
+<section id="quiz" hidden>
+<div class="po" id="ph"></div>
+<div id="list"></div>
+<div class="card" id="res" hidden>
+<div id="timeout" hidden></div>
+<div class="mut" data-i18n="result">Результат</div>
+<div id="score"></div>
+<button class="btn" id="retry" data-i18n="retry">Повторить ошибки</button>
+<button class="btn alt" id="again" data-i18n="mainMenu">Главное меню</button>
+<button class="btn alt" id="pdf2" data-i18n="downloadPdf">Скачать PDF</button>
+</div>
+</section>
+</main>
+<script>
+const DATA=[{"q":"Саясаттану ғылымы нені зерттейді?","a":"Саясатты, билік қатынастарын және саяси жүйелерді","w":["Экономикалық өндіріс үдерістерін","Табиғи құбылыстарды","Адам ағзасының құрылысын","Тілдің грамматикалық құрылымын"],"e":""},{"q":"Саясаттану ғылымының негізгі зерттеу объектісі қандай?","a":"Саяси билік пен саяси қатынастар","w":["Табиғи ресурстар","Өндірістік технологиялар","Математикалық заңдылықтар","Географиялық аймақтар"],"e":""},{"q":"Мемлекет дегеніміз не?","a":"Белгілі бір аумақта қоғамдық билікті жүзеге асыратын саяси ұйым","w":["Тек экономикалық кәсіпорын","Қоғамдық мәдени бірлестік","Діни ұйымдардың жиынтығы","Халықаралық коммерциялық ұйым"],"e":""},{"q":"Мемлекеттің негізгі белгілерінің бірі қандай?","a":"Егемендік","w":["Ортақ кәсіби мамандық","Бірдей әлеуметтік мәртебе","Ортақ діни сенім","Экономикалық теңдік"],"e":""},{"q":"Демократия ұғымы нені білдіреді?","a":"Халық билігі","w":["Жеке адамның шексіз билігі","Әскери басқару","Діни биліктің үстемдігі","Бір партияның міндетті үстемдігі"],"e":""},{"q":"Саяси билік дегеніміз не?","a":"Адамдар мен әлеуметтік топтардың мінез-құлқына ықпал ету және басқару қабілеті","w":["Тек қаржылық ресурстарды бөлу","Ғылыми зерттеу жүргізу","Мәдени құндылықтарды сақтау","Табиғи ресурстарды өндіру"],"e":""},{"q":"Биліктің заң шығарушы тармағының негізгі қызметі қандай?","a":"Заңдар қабылдау","w":["Заңдардың орындалуын тікелей ұйымдастыру","Сот үкімдерін шығару","Әскери операцияларды басқару","Сыртқы сауданы реттеу"],"e":""},{"q":"Атқарушы биліктің негізгі міндеті қандай?","a":"Заңдар мен мемлекеттік шешімдердің орындалуын қамтамасыз ету","w":["Конституцияны өзгерту","Сот шешімдерін шығару","Парламент депутаттарын тағайындау","Саяси партияларды тарату"],"e":""},{"q":"Сот билігінің негізгі қызметі қандай?","a":"Әділ сот төрелігін жүзеге асыру","w":["Заң жобаларын әзірлеу","Мемлекеттік бюджетті бекіту","Саяси партияларды тіркеу","Сайлау науқанын ұйымдастыру"],"e":""},{"q":"Конституция дегеніміз не?","a":"Мемлекеттің негізгі заңы","w":["Үкіметтің жылдық есебі","Саяси партияның бағдарламасы","Халықаралық сауда келісімі","Соттың жеке шешімі"],"e":""},{"q":"Саяси партияның негізгі мақсаты қандай?","a":"Саяси билікке қатысу және мемлекеттік саясатқа ықпал ету","w":["Тек қайырымдылық шараларын өткізу","Ғылыми зерттеулерді қаржыландыру","Спорттық жарыстар ұйымдастыру","Жеке кәсіпорындарды басқару"],"e":""},{"q":"Саяси плюрализм дегеніміз не?","a":"Әртүрлі саяси көзқарастар мен пікірлердің қатар өмір сүруі","w":["Бір ғана саяси көзқарастың болуы","Барлық партиялардың таратылуы","Саяси пікірлерге тыйым салу","Мемлекеттік биліктің жойылуы"],"e":""},{"q":"Саяси режим дегеніміз не?","a":"Мемлекеттік билікті жүзеге асыру әдістері мен тәсілдерінің жиынтығы","w":["Мемлекеттің географиялық орналасуы","Елдің экономикалық мамандануы","Халықтың этникалық құрамы","Мемлекеттік тілдің грамматикасы"],"e":""},{"q":"Тоталитарлық режимнің негізгі ерекшелігі қандай?","a":"Қоғам өмірінің барлық салаларына мемлекеттің толық бақылау орнатуы","w":["Саяси бәсекелестіктің еркіндігі","Биліктің толық тәуелсіздігі","Сөз бостандығының толық қамтамасыз етілуі","Көппартиялық жүйенің үстемдігі"],"e":""},{"q":"Авторитарлық режимге тән белгі қандай?","a":"Саяси биліктің бір адамның немесе шағын топтың қолында шоғырлануы","w":["Биліктің толықтай халықтың тікелей басқаруында болуы","Барлық шешімдердің референдум арқылы қабылдануы","Биліктің толық бөлінуі және саяси бәсекенің шексіздігі","Мемлекеттік биліктің болмауы"],"e":""},{"q":"Құқықтық мемлекет дегеніміз не?","a":"Заң үстемдігі қамтамасыз етілген мемлекет","w":["Билік заңнан жоғары тұратын мемлекет","Тек әскери тәртіпке негізделген мемлекет","Сот жүйесі жоқ мемлекет","Жеке тұлғалардың құқықтары шектелген мемлекет"],"e":""},{"q":"Азаматтық қоғам дегеніміз не?","a":"Мемлекеттен тәуелсіз қоғамдық институттар мен азаматтардың ерікті бірлестіктері","w":["Тек мемлекеттік мекемелер жиынтығы","Қарулы күштер жүйесі","Мемлекеттік басқару аппараты","Сот органдарының жүйесі"],"e":""},{"q":"Сайлау дегеніміз не?","a":"Азаматтардың мемлекеттік және қоғамдық органдарды қалыптастыруға қатысу тәсілі","w":["Салық мөлшерін анықтау үдерісі","Сот шешімдерін қабылдау","Мемлекеттік бюджетті орындау","Халықаралық келісім жасау"],"e":""},{"q":"Референдум дегеніміз не?","a":"Маңызды мемлекеттік немесе қоғамдық мәселе бойынша халықтың тікелей дауыс беруі","w":["Парламенттің жабық отырысы","Үкіметтің жылдық есебі","Саяси партия мүшелерінің жиналысы","Сот отырысының түрі"],"e":""},{"q":"Саяси әлеуметтену дегеніміз не?","a":"Жеке адамның саяси білімді, құндылықтар мен көзқарастарды меңгеру үдерісі","w":["Экономикалық капитал жинақтау","Кәсіби мамандық алу","Табиғи ресурстарды пайдалану","Техникалық дағдыларды дамыту"],"e":""},{"q":"Саяси идеология дегеніміз не?","a":"Қоғамның саяси құрылымы мен дамуы туралы идеялар мен көзқарастар жүйесі","w":["Математикалық теориялар жиынтығы","Табиғатты зерттеу әдісі","Экономикалық есеп жүргізу тәсілі","Тілдік нормалар жүйесі"],"e":""},{"q":"Либерализм идеологиясының негізгі құндылығы қандай?","a":"Жеке адамның бостандығы мен құқықтары","w":["Мемлекеттің шексіз бақылауы","Әскери тәртіптің үстемдігі","Саяси құқықтардың жойылуы","Жеке меншіктің толық тыйым салынуы"],"e":""},{"q":"Консерватизм идеологиясы нені қолдайды?","a":"Дәстүрлер мен қалыптасқан қоғамдық институттарды сақтауды","w":["Қоғамдық институттарды толық жоюды","Мемлекеттік билікті таратуды","Барлық дәстүрлерден бас тартуды","Саяси жүйені үнемі түбегейлі өзгертуді"],"e":""},{"q":"Саяси мәдениет дегеніміз не?","a":"Қоғам мүшелерінің саяси құндылықтары, білімдері мен мінез-құлық үлгілері","w":["Халықтың музыкалық талғамы","Экономикалық өндіріс деңгейі","Мемлекеттің табиғи байлығы","Тұрғындардың кәсіби біліктілігі"],"e":""},{"q":"Саяси элита дегеніміз кімдер?","a":"Саяси шешімдер қабылдауға ықпал ететін және билікке қатысатын ықпалды топ","w":["Тек студенттер қауымдастығы","Барлық кәсіпкерлердің жиынтығы","Тек мәдениет қызметкерлері","Мемлекеттік қызметке қатысы жоқ адамдар"],"e":""},{"q":"Легитимділік дегеніміз не?","a":"Биліктің қоғам тарапынан заңды әрі орынды деп танылуы","w":["Мемлекеттің әскери қуаты","Елдің экономикалық байлығы","Халық санының өсуі","Мемлекеттік шекараның кеңеюі"],"e":""},{"q":"Унитарлық мемлекет дегеніміз не?","a":"Бірыңғай орталық билігі мен біртұтас құқықтық жүйесі бар мемлекет","w":["Тәуелсіз мемлекеттердің одағы","Бірнеше егемен мемлекеттің конфедерациясы","Басқару жүйесі жоқ аумақ","Тек аймақтық билікке негізделген мемлекет"],"e":""},{"q":"Федерация дегеніміз не?","a":"Белгілі бір саяси дербестігі бар субъектілерден тұратын одақтас мемлекет","w":["Бір ғана әкімшілік аймақтан тұратын мемлекет","Тәуелсіз мемлекеттердің уақытша әскери одағы","Мемлекеттік шекарасы жоқ аумақ","Халықаралық ұйымның бір түрі"],"e":""},{"q":"Парламенттің негізгі қызметі қандай?","a":"Заң шығару","w":["Сот үкімдерін орындау","Күнделікті мемлекеттік басқаруды жүзеге асыру","Әскери бөлімдерді басқару","Жеке кәсіпорындарды бақылау"],"e":""},{"q":"Қазақстан Республикасының мемлекеттік басқару нысаны қандай?","a":"Президенттік республика","w":["Парламенттік монархия","Абсолюттік монархия","Теократиялық монархия","Әскери диктатура"],"e":""},{"q":"Халықаралық қатынастар дегеніміз не?","a":"Мемлекеттер мен халықаралық субъектілер арасындағы саяси, экономикалық және мәдени байланыстар","w":["Бір кәсіпорын ішіндегі еңбек қатынастары","Жеке адамдар арасындағы отбасылық байланыстар","Бір қаланың ішкі әкімшілік жұмысы","Тек спорттық ұйымдар арасындағы байланыстар"],"e":""}];
+const N=DATA.length;
+const $=s=>document.querySelector(s);
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+// Seeds are inserted once by the builder. Every copy of the generated HTML
+// therefore produces the same two fixed versions for every user.
+const FIXED_SEEDS={1:'eqoi55',2:'13oz4zj'};
+function hashSeed(value){
+  let h=2166136261;
+  for(let i=0;i<value.length;i++){h^=value.charCodeAt(i);h=Math.imul(h,16777619)}
+  return h>>>0;
+}
+function seededRandom(seed){
+  let t=seed>>>0;
+  return function(){
+    t+=0x6D2B79F5;
+    let x=t;
+    x=Math.imul(x^(x>>>15),x|1);
+    x^=x+Math.imul(x^(x>>>7),x|61);
+    return ((x^(x>>>14))>>>0)/4294967296;
+  };
+}
+function seededShuffle(a,seedText){
+  const out=a.slice(),random=seededRandom(hashSeed(seedText));
+  for(let i=out.length-1;i>0;i--){
+    const j=Math.floor(random()*(i+1));
+    [out[i],out[j]]=[out[j],out[i]];
+  }
+  return out;
+}
+function shuffleQuestions(items,purpose='questions'){
+  if(currentMode==='random')return sh(items);
+  return seededShuffle(items,FIXED_SEEDS[currentMode]+'|'+purpose+'|questions');
+}
+function shuffleOptions(options,item){
+  if(currentMode==='random')return sh(options);
+  const index=DATA.indexOf(item);
+  return seededShuffle(options,FIXED_SEEDS[currentMode]+'|answers|'+index+'|'+item.q);
+}
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let quiz=[],baseItems=[],answered=0,right=0,wrong=[],timerId=null,deadline=null,timeLimit=null,currentMode='random';
+const mixQ=$('#mq'),mixO=$('#mo');
+const testModeChoices=[...document.querySelectorAll('input[name="testMode"]')];
+const variantChoices=[...document.querySelectorAll('input[name="simpleVariant"]')];
+const modeNote=$('#modeNote'),variantPicks=$('#variantPicks'),advancedSettings=$('#advancedSettings');
+function selectedMode(){
+  const mode=testModeChoices.find(x=>x.checked)?.value||'simple';
+  return mode==='advanced'?'random':(variantChoices.find(x=>x.checked)?.value||'1');
+}
+function updateModeNote(){
+  const advanced=testModeChoices.find(x=>x.checked)?.value==='advanced';
+  currentMode=selectedMode();
+  variantPicks.hidden=advanced;advancedSettings.hidden=!advanced;
+  modeNote.textContent=tr(advanced?'advancedNote':'simpleNote');
+}
+testModeChoices.forEach(x=>x.addEventListener('change',updateModeNote));
+variantChoices.forEach(x=>x.addEventListener('change',updateModeNote));
+const inp=$('#n'),chips=$('#chips');
+const noTimer=$('#noTimer'),minutes=$('#minutes');
+const I18N={
+ ru:{
+  menu:'← Меню',reset:'Сбросить',shuffleQ:'Смешать вопросы',shuffleO:'Смешать варианты',
+  databaseCount:'Вопросов в базе:',howMany:'Сколько проверить сейчас?',
+  mixQuestions:'Смешивать вопросы',mixAnswers:'Смешивать варианты',mixModeLabel:'Режим перемешивания:',
+  randomMix:'Случайное перемешивание',fixed1:'Фиксированный вариант 1',fixed2:'Фиксированный вариант 2',
+  start:'Старт',noTimer:'Без таймера',timeMinutes:'Время, минут:',result:'Результат',
+  retry:'Повторить ошибки',mainMenu:'Главное меню',downloadPdf:'Скачать PDF',
+  all:'Все',answered:'Отвечено',correct:'верно',incorrect:'неверно',
+  remaining:'Осталось',timeUp:'Время вышло',timeUpDone:'Время вышло. Тест завершён.',
+  scoreCorrect:'из',scoreAnswered:'отвечено',scoreWrong:'неверно',
+  confirmMenu:'Выйти в меню? Текущий прогресс будет потерян.',
+  confirmReset:'Обнулить результат и пройти этот набор заново?',
+  noTimerClock:'Без таймера',
+  welcome:'Настройте тест и нажмите «Начать тест».',
+  guideTitle:'Как пройти тест',
+  guide1:'Выберите, сколько вопросов хотите пройти.',
+  guide2:'Выберите способ перемешивания.',
+  guide3:'При желании настройте таймер.',
+  guide4:'Нажмите «Начать тест» и выбирайте по одному ответу в каждом вопросе.',
+  countTitle:'Количество вопросов',customCount:'Или укажите количество:',
+  modeTitle:'Режим прохождения',modeSubtitle:'Выберите простой режим или Advanced.',simpleMode:'Простой режим',simpleModeDesc:'Выберите один из двух готовых вариантов. Порядок одинаковый у всех пользователей.',advancedMode:'Advanced-режим',advancedModeDesc:'Настройте перемешивание вопросов и вариантов ответов.',simpleNote:'Простой режим: выберите вариант 1 или 2. У всех пользователей выбранного варианта порядок будет одинаковым.',advancedNote:'Advanced-режим: можно отдельно включить или отключить перемешивание вопросов и вариантов ответов.',
+  shuffleTitle:'Порядок вопросов и ответов',shuffleSubtitle:'Выберите режим прохождения.',
+  randomTitle:'Случайный порядок',randomDesc:'При каждом новом запуске вопросы и ответы перемешиваются по-разному.',
+  fixed1Title:'Фиксированный вариант 1',fixed1Desc:'Порядок всегда одинаковый для всех, кто открывает этот файл.',
+  fixed2Title:'Фиксированный вариант 2',fixed2Desc:'Другой постоянный порядок. Он отличается от варианта 1.',
+  randomNote:'Выбрано случайное перемешивание: при новом запуске порядок может измениться.',
+  fixed1Note:'Выбран вариант 1: у всех пользователей этого файла порядок вопросов и ответов будет одинаковым.',
+  fixed2Note:'Выбран вариант 2: у всех пользователей этого файла будет одинаковый порядок, отличный от варианта 1.',
+  advancedTitle:'Дополнительные настройки перемешивания',
+  advancedHelp:'Можно включать и отключать перемешивание отдельно.',
+  timerTitle:'Ограничение времени',timerSubtitle:'Можно проходить тест без ограничения по времени.',
+  startTest:'Начать тест',startHint:'После начала вы сразу увидите первый вопрос. Ответ на каждый вопрос проверяется автоматически.'
+ },
+ kz:{
+  menu:'← Мәзір',reset:'Қайта бастау',shuffleQ:'Сұрақтарды араластыру',shuffleO:'Жауаптарды араластыру',
+  databaseCount:'Базадағы сұрақ саны:',howMany:'Қазір қанша сұрақты орындау керек?',
+  mixQuestions:'Сұрақтарды араластыру',mixAnswers:'Жауап нұсқаларын араластыру',mixModeLabel:'Араластыру режимі:',
+  randomMix:'Кездейсоқ араластыру',fixed1:'Тұрақты 1-нұсқа',fixed2:'Тұрақты 2-нұсқа',
+  start:'Бастау',noTimer:'Таймерсіз',timeMinutes:'Уақыт, минут:',result:'Нәтиже',
+  retry:'Қателерді қайталау',mainMenu:'Басты мәзір',downloadPdf:'PDF жүктеу',
+  all:'Барлығы',answered:'Жауап берілді',correct:'дұрыс',incorrect:'қате',
+  remaining:'Қалды',timeUp:'Уақыт аяқталды',timeUpDone:'Уақыт аяқталды. Тест аяқталды.',
+  scoreCorrect:'ішінен',scoreAnswered:'жауап берілді',scoreWrong:'қате',
+  confirmMenu:'Мәзірге шығу керек пе? Ағымдағы нәтиже жоғалады.',
+  confirmReset:'Нәтижені нөлдеп, осы сұрақтарды қайта бастау керек пе?',
+  noTimerClock:'Таймерсіз',
+  welcome:'Тест параметрлерін таңдап, «Тестті бастау» батырмасын басыңыз.',
+  guideTitle:'Тестті қалай тапсыру керек',
+  guide1:'Қанша сұраққа жауап бергіңіз келетінін таңдаңыз.',
+  guide2:'Араластыру тәсілін таңдаңыз.',
+  guide3:'Қажет болса, таймерді баптаңыз.',
+  guide4:'«Тестті бастау» батырмасын басып, әр сұраққа бір жауап таңдаңыз.',
+  countTitle:'Сұрақтар саны',customCount:'Немесе санын қолмен енгізіңіз:',
+  modeTitle:'Тест режимі',modeSubtitle:'Қарапайым немесе Advanced режимін таңдаңыз.',simpleMode:'Қарапайым режим',simpleModeDesc:'Екі дайын нұсқаның бірін таңдаңыз. Таңдалған нұсқаның реті барлық пайдаланушыда бірдей болады.',advancedMode:'Advanced режимі',advancedModeDesc:'Сұрақтар мен жауап нұсқаларын араластыруды баптаңыз.',simpleNote:'Қарапайым режим: 1 немесе 2-нұсқаны таңдаңыз. Бір нұсқаны таңдаған барлық пайдаланушыда реттілік бірдей болады.',advancedNote:'Advanced режимі: сұрақтар мен жауап нұсқаларын араластыруды бөлек қосуға немесе өшіруге болады.',
+  shuffleTitle:'Сұрақтар мен жауаптардың реті',shuffleSubtitle:'Тест режимін таңдаңыз.',
+  randomTitle:'Кездейсоқ рет',randomDesc:'Әр жаңа бастағанда сұрақтар мен жауаптардың реті өзгереді.',
+  fixed1Title:'Тұрақты 1-нұсқа',fixed1Desc:'Осы файлды ашқан барлық пайдаланушыда сұрақтар мен жауаптардың реті бірдей болады.',
+  fixed2Title:'Тұрақты 2-нұсқа',fixed2Desc:'Басқа тұрақты рет. Ол 1-нұсқадан өзгеше.',
+  randomNote:'Кездейсоқ араластыру таңдалды: тестті қайта бастағанда реттілік өзгеруі мүмкін.',
+  fixed1Note:'1-нұсқа таңдалды: осы файлды пайдаланатындардың барлығында сұрақтар мен жауаптардың реті бірдей болады.',
+  fixed2Note:'2-нұсқа таңдалды: осы файлды пайдаланатындардың барлығында 1-нұсқадан өзгеше, бірақ тұрақты рет болады.',
+  advancedTitle:'Араластырудың қосымша баптаулары',
+  advancedHelp:'Араластыруды бөлек қосуға немесе өшіруге болады.',
+  timerTitle:'Уақыт шектеуі',timerSubtitle:'Тестті уақыт шектеуінсіз тапсыруға болады.',
+  startTest:'Тестті бастау',startHint:'Бастағаннан кейін бірінші сұрақ бірден көрсетіледі. Әр жауап автоматты түрде тексеріледі.'
+ }
+};
+let currentLang='ru';
+function tr(key){return I18N[currentLang][key]||I18N.ru[key]||key}
+function applyLanguage(lang){
+ currentLang=lang==='kz'?'kz':'ru';
+ document.documentElement.lang=currentLang==='kz'?'kk':'ru';
+ document.querySelectorAll('[data-i18n]').forEach(node=>{
+   const key=node.dataset.i18n;
+   if(I18N[currentLang][key])node.textContent=I18N[currentLang][key];
+ });
+ document.querySelectorAll('.lang-select').forEach(sel=>{if(sel.value!==currentLang)sel.value=currentLang});
+ $('#n').setAttribute('aria-label',currentLang==='kz'?'Сұрақтар саны':'Количество вопросов');
+ updateModeNote();
+ $('#minutes').setAttribute('aria-label',currentLang==='kz'?'Минутпен уақыт':'Время в минутах');
+ [...chips.children].forEach(b=>{
+   const v=+b.dataset.v;
+   b.textContent=v===N?tr('all')+' ('+N+')':String(v);
+ });
+ if($('#stat').textContent)stat();
+ if($('#clock').textContent)updateClockText();
+ if($('#timeout').hidden===false)$('#timeout').textContent=tr('timeUpDone');
+ if($('#score').textContent&&$('#res').hidden===false)updateScoreText();
+}
+function updateClockText(){
+ const clock=$('#clock');
+ if(timeLimit===null){clock.textContent=tr('noTimerClock');return}
+ if(deadline===null)return;
+ const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+ clock.textContent=tr('remaining')+' '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+}
+function updateScoreText(){
+ const pct=Math.round(right/quiz.length*100);
+ $('#score').textContent=right+' '+tr('scoreCorrect')+' '+quiz.length+' ('+pct+'%) · '+tr('scoreAnswered')+' '+answered+' · '+tr('scoreWrong')+' '+(answered-right);
+}
+document.querySelectorAll('.lang-select').forEach(sel=>sel.addEventListener('change',()=>applyLanguage(sel.value)));
+applyLanguage('ru');
+$('#total').textContent=N;
+inp.max=N;inp.value=Math.min(20,N);
+[20,50,70,N].filter((v,i,a)=>v<=N&&a.indexOf(v)===i).forEach(v=>{
+  const b=el('button','chip',v===N?tr('all')+' ('+N+')':String(v));
+  b.onclick=()=>{inp.value=v;mark()};
+  b.dataset.v=v;chips.append(b);
+});
+function mark(){[...chips.children].forEach(b=>b.classList.toggle('on',+b.dataset.v===+inp.value))}
+inp.oninput=mark;mark();updateModeNote();
+noTimer.onchange=()=>{minutes.disabled=noTimer.checked;$('#timerField').classList.toggle('is-disabled',noTimer.checked)};
+noTimer.onchange();
+function updateShuffleButtons(){
+  // Shuffle controls are configured before starting, keeping the test screen simple.
+}
+
+$('#go').onclick=()=>{
+  let n=parseInt(inp.value)||0;
+  n=Math.max(1,Math.min(N,n));
+  currentMode=selectedMode();
+  updateShuffleButtons();
+  const advanced=testModeChoices.find(x=>x.checked)?.value==='advanced';
+  baseItems=((!advanced||mixQ.checked)?shuffleQuestions(DATA,'initial'):DATA.slice()).slice(0,n);
+  const enteredMinutes=parseInt(minutes.value,10);
+  if(!noTimer.checked&&(!Number.isFinite(enteredMinutes)||enteredMinutes<1)){minutes.focus();return}
+  timeLimit=noTimer.checked?null:enteredMinutes*60;
+  run(baseItems);
+};
+function stopTimer(){
+  if(timerId!==null){clearInterval(timerId);timerId=null}
+  deadline=null;
+}
+function startTimer(){
+  stopTimer();
+  const clock=$('#clock');
+  clock.classList.remove('urgent');
+  if(timeLimit===null){clock.textContent=tr('noTimerClock');return}
+  deadline=Date.now()+timeLimit*1000;
+  const tick=()=>{
+    const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+    const mm=Math.floor(left/60),ss=left%60;
+    clock.textContent=tr('remaining')+' '+mm+':'+String(ss).padStart(2,'0');
+    clock.classList.toggle('urgent',left<=60);
+    if(left<=0){stopTimer();clock.textContent=tr('timeUp');finish(true)}
+  };
+  tick();
+  if(deadline!==null)timerId=setInterval(tick,250);
+}
+function run(items){
+  stopTimer();
+  quiz=items.slice();answered=0;right=0;wrong=[];
+  $('#setup').hidden=true;$('#quiz').hidden=false;$('#bar').hidden=false;$('#res').hidden=true;
+  $('#timeout').hidden=true;
+  const list=$('#list');list.innerHTML='';
+  items.forEach((it,i)=>{
+    const card=el('section','card');
+    card.append(el('div','num',(i+1)+' / '+items.length),el('h2','q',it.q));
+    const opts=[it.a].concat(it.w);
+    ((testModeChoices.find(x=>x.checked)?.value!=='advanced'||mixO.checked)?shuffleOptions(opts,it):opts).forEach(o=>{
+      const lab=el('label','opt');
+      const r=document.createElement('input');r.type='radio';r.name='q'+i;
+      lab.append(r,el('span',null,o));
+      r.onchange=()=>pick(it,card,lab,o);
+      card.append(lab);
+    });
+    list.append(card);
+  });
+  stat();startTimer();window.scrollTo(0,0);
+}
+function pick(it,card,lab,o){
+  if(card.dataset.answered==='1')return;
+  card.dataset.answered='1';
+  card.querySelectorAll('.opt').forEach(l=>{
+    l.querySelector('input').disabled=true;l.classList.add('lock');
+    if(l.textContent===it.a)l.classList.add('ok');
+  });
+  if(o===it.a)right++;else{lab.classList.add('bad');wrong.push(it)}
+  if(it.e)card.append(el('p','exp',it.e));
+  answered++;stat();
+  if(answered===quiz.length)finish(false);
+}
+function stat(){
+  const bad=answered-right;
+  $('#stat').textContent=tr('answered')+' '+answered+' / '+quiz.length+' · '+tr('correct')+' '+right+' · '+tr('incorrect')+' '+bad;
+}
+function finish(timeExpired=false){
+  if($('#res').hidden===false)return;
+  stopTimer();
+  if(timeExpired){
+    $('#timeout').textContent=tr('timeUpDone');
+    $('#timeout').hidden=false;
+  }
+  // Prevent answering remaining questions after a timeout.
+  if(timeExpired){
+    $('#list').querySelectorAll('.opt').forEach(l=>{
+      const input=l.querySelector('input');
+      input.disabled=true;l.classList.add('lock');
+    });
+  }
+  updateScoreText();
+  $('#retry').hidden=!wrong.length;
+  const r=$('#res');r.hidden=false;
+  r.scrollIntoView({behavior:'smooth',block:'center'});
+}
+$('#retry').onclick=()=>{
+  baseItems=wrong.slice();
+  run((testModeChoices.find(x=>x.checked)?.value!=='advanced'||mixQ.checked)?shuffleQuestions(baseItems,'retry'):baseItems);
+};
+function menu(){
+  stopTimer();
+  $('#quiz').hidden=true;$('#bar').hidden=true;$('#setup').hidden=false;
+  $('#clock').textContent='';
+  window.scrollTo(0,0);
+}
+$('#again').onclick=menu;
+$('#menu').onclick=()=>{if(answered>0&&answered<quiz.length&&!confirm(tr('confirmMenu')))return;menu()};
+$('#reset').onclick=()=>{
+  if(answered>0&&!confirm(tr('confirmReset')))return;
+  run(currentMode==='random'&&mixQ.checked?sh(baseItems):baseItems);
+};
+const pdf=()=>window.print();
+$('#pdf').onclick=pdf;$('#pdf2').onclick=pdf;
+$('#sq').onclick=()=>{
+  mixQ.checked=true;
+  baseItems=shuffleQuestions(baseItems,'toolbar');
+  run(baseItems);
+};
+$('#so').onclick=()=>{
+  mixO.checked=true;
+  run(baseItems);
+};
+window.onbeforeprint=()=>{$('#ph').textContent=document.title+' — '+$('#stat').textContent};
+</script>
+</body>
+</html>
